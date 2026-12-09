@@ -102,7 +102,7 @@ Additional files may be present as development continues.
 ### 1. Clone the repository
 
 ```bash
-git clone YOUR_REPOSITORY_URL
+git clone https://github.com/kishorescyber/CyberScope-.git
 ```
 
 ### 2. Navigate to the project directory
