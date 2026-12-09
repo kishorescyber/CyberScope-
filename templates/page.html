@@ -1,0 +1,437 @@
+{% extends "base.html" %}
+
+{% block title %}{{ title }} | CyberScope{% endblock %}
+
+{% block content %}
+
+<section class="welcome">
+    <p class="eyebrow">CYBERSCOPE WORKSPACE</p>
+    <h1>{{ icon }} {{ title }}</h1>
+    <p class="subtitle">{{ description }}</p>
+</section>
+
+
+<!-- EVENT EXPLORER -->
+
+{% if events is defined %}
+
+<section class="glass-card overview-card">
+
+    <p class="eyebrow">DATA INGESTION</p>
+    <h2>Import Security Events</h2>
+
+    <p class="module-description">
+        Upload CSV or JSON files containing authorised security logs or training data.
+    </p>
+
+    <form action="{{ url_for('import_events') }}"
+          method="POST"
+          enctype="multipart/form-data"
+          class="import-form">
+
+        <input type="file" name="file" accept=".csv,.json" required>
+
+        <button type="submit" class="primary-button">
+            Import Events
+        </button>
+
+    </form>
+
+    <p class="helper-text">
+        Maximum file size: 2 MB · Maximum records: 1,000
+    </p>
+
+</section>
+
+
+<section class="glass-card overview-card event-list-card">
+
+    <p class="eyebrow">EVENT MANAGEMENT</p>
+    <h2>Event Explorer</h2>
+
+    <form method="GET"
+          action="{{ url_for('events') }}"
+          class="filter-form">
+
+        <input type="text"
+               name="search"
+               placeholder="Search event, source, description or IP..."
+               value="{{ search }}">
+
+        <select name="severity">
+            <option value="">All Severities</option>
+
+            {% for level in ["Low", "Medium", "High", "Critical"] %}
+            <option value="{{ level }}"
+                {% if severity == level %}selected{% endif %}>
+                {{ level }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="primary-button">
+            Apply Filters
+        </button>
+
+        <a href="{{ url_for('events') }}" class="reset-link">Reset</a>
+
+    </form>
+
+    <p class="helper-text">
+        Showing {{ events|length }} matching event(s).
+    </p>
+
+    {% if events %}
+
+    <div class="table-wrapper">
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Event Time</th>
+                    <th>Event Type</th>
+                    <th>Source</th>
+                    <th>Severity</th>
+                    <th>Source IP</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for event in events %}
+                <tr>
+                    <td>{{ event.id }}</td>
+                    <td>{{ event.event_time }}</td>
+                    <td>{{ event.event_type }}</td>
+                    <td>{{ event.source }}</td>
+                    <td>
+                        <span class="severity {{ event.severity|lower }}">
+                            {{ event.severity }}
+                        </span>
+                    </td>
+                    <td>{{ event.source_ip or "—" }}</td>
+                    <td>{{ event.status }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+    {% else %}
+    <p class="empty-message">No matching events found.</p>
+    {% endif %}
+
+</section>
+
+
+<!-- EVENT INTELLIGENCE -->
+
+{% elif intelligence_events is defined %}
+
+<section class="glass-card overview-card">
+
+    <p class="eyebrow">SECURITY ANALYSIS</p>
+    <h2>Intelligence Findings</h2>
+
+    <p class="module-description">
+        Rule-based analysis of imported security events.
+        Findings require analyst verification.
+    </p>
+
+    <p class="helper-text">
+        Total analysed events: {{ intelligence_events|length }}
+    </p>
+
+    {% if intelligence_events %}
+
+    <div class="table-wrapper">
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>Event ID</th>
+                    <th>Event Type</th>
+                    <th>Classification</th>
+                    <th>Severity</th>
+                    <th>Risk Level</th>
+                    <th>Rule ID</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for event in intelligence_events %}
+                <tr>
+                    <td>{{ event.id }}</td>
+                    <td>{{ event.event_type }}</td>
+                    <td>{{ event.classification }}</td>
+                    <td>
+                        <span class="severity {{ event.severity|lower }}">
+                            {{ event.severity }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="severity {{ event.risk_level|lower }}">
+                            {{ event.risk_level }}
+                        </span>
+                    </td>
+                    <td>{{ event.matched_rule }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+    <h2>Analyst Recommendations</h2>
+
+    {% for event in intelligence_events %}
+    <div class="glass-card" style="margin-top: 12px;">
+
+        <p class="eyebrow">
+            EVENT #{{ event.id }} · {{ event.matched_rule }}
+        </p>
+
+        <h3>{{ event.classification }}</h3>
+        <p><strong>Risk:</strong> {{ event.risk_level }}</p>
+        <p>{{ event.recommendation }}</p>
+
+    </div>
+    {% endfor %}
+
+    {% else %}
+    <p class="empty-message">
+        No security events available for analysis.
+    </p>
+    {% endif %}
+
+</section>
+
+
+<!-- SECURITY TIMELINE -->
+
+{% elif timeline_events is defined %}
+
+<section class="glass-card overview-card">
+
+    <p class="eyebrow">CHRONOLOGICAL EVENT ANALYSIS</p>
+    <h2>Security Event Timeline</h2>
+
+    <p class="module-description">
+        Review stored security events from oldest to newest.
+    </p>
+
+    <form method="GET"
+          action="{{ url_for('timeline') }}"
+          class="filter-form">
+
+        <input type="text"
+               name="search"
+               placeholder="Search source, event or description..."
+               value="{{ search }}">
+
+        <select name="severity">
+            <option value="">All Severities</option>
+
+            {% for level in ["Low", "Medium", "High", "Critical"] %}
+            <option value="{{ level }}"
+                {% if severity == level %}selected{% endif %}>
+                {{ level }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <button type="submit" class="primary-button">
+            Apply Filters
+        </button>
+
+        <a href="{{ url_for('timeline') }}" class="reset-link">Reset</a>
+
+    </form>
+
+    <p class="helper-text">
+        {{ timeline_events|length }} event(s) in chronological order.
+    </p>
+
+    {% if timeline_events %}
+
+    <div style="margin-top: 25px;">
+
+        {% for event in timeline_events %}
+        <div class="glass-card" style="margin-bottom: 16px;">
+
+            <div style="display:flex; justify-content:space-between;
+                        align-items:center; flex-wrap:wrap; gap:10px;">
+
+                <p class="eyebrow">EVENT #{{ event.id }}</p>
+
+                <span class="severity {{ event.severity|lower }}">
+                    {{ event.severity }}
+                </span>
+
+            </div>
+
+            <h3>{{ event.event_type }}</h3>
+
+            <p class="helper-text">
+                <strong>Timestamp:</strong> {{ event.event_time }}
+            </p>
+
+            <p><strong>Source:</strong> {{ event.source }}</p>
+            <p><strong>Source IP:</strong> {{ event.source_ip or "Not available" }}</p>
+            <p><strong>Description:</strong> {{ event.description }}</p>
+            <p><strong>Status:</strong> {{ event.status }}</p>
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+    <p class="empty-message">No events available for the selected filters.</p>
+    {% endif %}
+
+</section>
+
+
+<!-- INVESTIGATION CENTRE -->
+
+{% elif investigations is defined %}
+
+<section class="glass-card overview-card">
+
+    <p class="eyebrow">CASE MANAGEMENT</p>
+    <h2>Create Investigation</h2>
+
+    <p class="module-description">
+        Create a case to organise related security events and analyst observations.
+    </p>
+
+    <form method="POST"
+          action="{{ url_for('create_investigation_route') }}"
+          class="investigation-form">
+
+        <label for="case-title">Case Title</label>
+
+        <input id="case-title"
+               type="text"
+               name="title"
+               maxlength="150"
+               placeholder="Example: Suspicious Authentication Activity"
+               required>
+
+        <label for="case-description">Case Description</label>
+
+        <textarea id="case-description"
+                  name="description"
+                  rows="4"
+                  maxlength="2000"
+                  placeholder="Describe the reason for opening this investigation..."></textarea>
+
+        <label for="case-priority">Priority</label>
+
+        <select id="case-priority" name="priority">
+            <option value="Low">Low</option>
+            <option value="Medium" selected>Medium</option>
+            <option value="High">High</option>
+            <option value="Critical">Critical</option>
+        </select>
+
+        <button type="submit" class="primary-button">
+            + Create Investigation
+        </button>
+
+    </form>
+
+</section>
+
+
+<section class="glass-card overview-card">
+
+    <p class="eyebrow">INVESTIGATION RECORDS</p>
+    <h2>All Investigation Cases</h2>
+
+    <p class="helper-text">
+        Total cases: {{ investigations|length }}
+    </p>
+
+    {% if investigations %}
+
+    <div class="table-wrapper">
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>Case ID</th>
+                    <th>Title</th>
+                    <th>Priority</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Details</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for case in investigations %}
+                <tr>
+
+                    <td>#{{ case.id }}</td>
+                    <td>{{ case.title }}</td>
+
+                    <td>
+                        <span class="severity {{ case.priority|lower }}">
+                            {{ case.priority }}
+                        </span>
+                    </td>
+
+                    <td>{{ case.status }}</td>
+                    <td>{{ case.created_at }}</td>
+
+                    <td>
+                        <a href="{{ url_for(
+                            'investigation_detail',
+                            investigation_id=case.id
+                        ) }}" class="reset-link">
+                            Open Case →
+                        </a>
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+    {% else %}
+    <p class="empty-message">
+        No investigation cases yet. Create your first case above.
+    </p>
+    {% endif %}
+
+</section>
+
+
+<!-- OTHER MODULES -->
+
+{% else %}
+
+<section class="glass-card placeholder-card">
+
+    <div class="placeholder-icon">{{ icon }}</div>
+
+    <h2>{{ title }} Module</h2>
+
+    <p>
+        This module is part of the CyberScope development roadmap.
+        Its functionality will be implemented in upcoming stages.
+    </p>
+
+    <span class="coming-soon">MODULE UNDER DEVELOPMENT</span>
+
+</section>
+
+{% endif %}
+
+{% endblock %}

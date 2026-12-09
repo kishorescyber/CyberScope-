@@ -1,0 +1,118 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | CyberScope{% endblock %}
+
+{% block content %}
+
+<section class="welcome">
+    <p class="eyebrow">OVERVIEW</p>
+    <h1>Security Dashboard</h1>
+    <p class="subtitle">
+        Welcome to your security event investigation workspace.
+    </p>
+</section>
+
+<section class="stats-grid">
+
+    <div class="glass-card stat-card">
+        <span class="card-label">Total Events</span>
+        <div class="stat-icon">◈</div>
+        <h2>{{ stats.total_events }}</h2>
+        <p>Stored security events</p>
+    </div>
+
+    <div class="glass-card stat-card">
+        <span class="card-label">Suspicious Events</span>
+        <div class="stat-icon warning">⚠</div>
+        <h2>{{ stats.suspicious_events }}</h2>
+        <p>High and critical severity</p>
+    </div>
+
+    <div class="glass-card stat-card">
+        <span class="card-label">Open Cases</span>
+        <div class="stat-icon">⌕</div>
+        <h2>{{ stats.open_cases }}</h2>
+        <p>Active investigations</p>
+    </div>
+
+    <div class="glass-card stat-card">
+        <span class="card-label">Database</span>
+        <div class="stat-icon success">✓</div>
+        <h2 class="online">Ready</h2>
+        <p>SQLite connected</p>
+    </div>
+
+</section>
+
+<section class="dashboard-grid">
+
+    <div class="glass-card overview-card">
+        <p class="eyebrow">LATEST ACTIVITY</p>
+        <h2>Recent Security Events</h2>
+
+        {% if recent_events %}
+
+        <div class="table-wrapper">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Event</th>
+                        <th>Severity</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for event in recent_events %}
+                    <tr>
+                        <td>
+                            <strong>{{ event.event_type }}</strong>
+                            <small>{{ event.source }}</small>
+                        </td>
+
+                        <td>
+                            <span class="severity {{ event.severity|lower }}">
+                                {{ event.severity }}
+                            </span>
+                        </td>
+
+                        <td>{{ event.status }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+            <p>No security events found.</p>
+        {% endif %}
+
+        <a href="{{ url_for('events') }}" class="primary-button">
+            View All Events →
+        </a>
+    </div>
+
+    <div class="glass-card overview-card">
+        <p class="eyebrow">PLATFORM STATUS</p>
+        <h2>System Information</h2>
+
+        <div class="status-row">
+            <span>Application</span>
+            <strong class="online">Operational</strong>
+        </div>
+
+        <div class="status-row">
+            <span>SQLite Database</span>
+            <strong class="online">Connected</strong>
+        </div>
+
+        <div class="status-row">
+            <span>Event Intelligence</span>
+            <strong>Coming soon</strong>
+        </div>
+    </div>
+
+</section>
+
+{% endblock %}

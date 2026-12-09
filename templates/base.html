@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>
+        {% block title %}CyberScope{% endblock %}
+    </title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <span class="brand-icon">◈</span>
+            <span>CyberScope</span>
+        </div>
+
+        <p class="nav-heading">WORKSPACE</p>
+
+        <nav class="navigation">
+
+            <a href="{{ url_for('home') }}"
+               class="nav-link {% if request.endpoint == 'home' %}active{% endif %}">
+                <span>⌂</span> Dashboard
+            </a>
+
+            <a href="{{ url_for('events') }}"
+               class="nav-link {% if request.endpoint == 'events' %}active{% endif %}">
+                <span>◈</span> Event Explorer
+            </a>
+
+            <a href="{{ url_for('intelligence') }}"
+               class="nav-link {% if request.endpoint == 'intelligence' %}active{% endif %}">
+                <span>🧠</span> Event Intelligence
+            </a>
+
+            <a href="{{ url_for('timeline') }}"
+               class="nav-link {% if request.endpoint == 'timeline' %}active{% endif %}">
+                <span>◷</span> Security Timeline
+            </a>
+
+            <a href="{{ url_for('investigations') }}"
+               class="nav-link {% if request.endpoint == 'investigations' %}active{% endif %}">
+                <span>⌕</span> Investigations
+            </a>
+
+            <a href="{{ url_for('reports') }}"
+               class="nav-link {% if request.endpoint == 'reports' %}active{% endif %}">
+                <span>▤</span> Reports
+            </a>
+
+        </nav>
+
+        <p class="nav-heading settings-heading">
+            PREFERENCES
+        </p>
+
+        <nav class="navigation">
+
+            <a href="{{ url_for('settings') }}"
+               class="nav-link {% if request.endpoint == 'settings' %}active{% endif %}">
+                <span>⚙</span> Settings
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <span class="status-dot"></span>
+            Local Environment
+
+            <p>CyberScope v1.0</p>
+
+        </div>
+
+    </aside>
+
+
+    <div class="main-area">
+
+        <header class="topbar">
+
+            <div class="topbar-label">
+                Security Intelligence Platform
+            </div>
+
+            <div class="system-status">
+
+                <span class="status-dot"></span>
+                System Online
+
+            </div>
+
+        </header>
+
+
+        <main class="main-content">
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+
+                {% if messages %}
+
+                    {% for category, message in messages %}
+
+                        <div class="flash-message {{ category }}"
+                             role="status">
+
+                            {{ message }}
+
+                        </div>
+
+                    {% endfor %}
+
+                {% endif %}
+
+            {% endwith %}
+
+            {% block content %}{% endblock %}
+
+        </main>
+
+
+        <footer>
+            CyberScope · Security Event Intelligence Platform
+        </footer>
+
+    </div>
+
+</div>
+
+</body>
+</html>

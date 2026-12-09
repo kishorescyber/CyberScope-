@@ -1,0 +1,11 @@
+event_time,source,event_type,severity,description,source_ip,status
+2026-12-09T11:00:00Z,Windows 11 Lab,Authentication,Low,Successful user authentication,192.0.2.101,Reviewed
+2026-12-09T11:05:00Z,Windows 11 Lab,Account Activity,Medium,Multiple failed login events detected in training data,192.0.2.102,New
+2026-12-09T11:10:00Z,Ubuntu Lab,System Activity,Low,New system service started,192.0.2.103,Reviewed
+2026-12-09T11:15:00Z,Web Application Lab,Application Alert,High,Simulated input validation alert,192.0.2.104,New
+2026-12-09T11:20:00Z,Database Lab,Database Activity,Medium,Unusual database access pattern in training data,192.0.2.105,New
+2026-12-09T11:25:00Z,Windows Server Lab,Privilege Activity,Critical,Simulated unexpected privilege assignment,192.0.2.106,New
+2026-12-09T11:30:00Z,Network Training Lab,Network Activity,Low,New network connection recorded,192.0.2.107,Reviewed
+2026-12-09T11:35:00Z,Web Application Lab,Authentication,High,Repeated authentication failures in simulation,192.0.2.108,New
+2026-12-09T11:40:00Z,Ubuntu Lab,File Activity,Medium,Configuration file modification recorded,192.0.2.109,Reviewed
+2026-12-09T11:45:00Z,Database Lab,Database Alert,Critical,Simulated database security policy violation,192.0.2.110,New

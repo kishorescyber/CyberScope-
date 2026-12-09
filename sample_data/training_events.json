@@ -1,0 +1,49 @@
+{
+  "events": [
+    {
+      "event_time": "2026-12-09T12:00:00Z",
+      "source": "Windows 11 Lab",
+      "event_type": "Authentication",
+      "severity": "Medium",
+      "description": "New login session recorded in training environment",
+      "source_ip": "192.0.2.111",
+      "status": "New"
+    },
+    {
+      "event_time": "2026-12-09T12:05:00Z",
+      "source": "Ubuntu Lab",
+      "event_type": "System Activity",
+      "severity": "Low",
+      "description": "Scheduled maintenance task completed",
+      "source_ip": "192.0.2.112",
+      "status": "Reviewed"
+    },
+    {
+      "event_time": "2026-12-09T12:10:00Z",
+      "source": "Database Lab",
+      "event_type": "Database Activity",
+      "severity": "High",
+      "description": "Simulated unusual database query activity",
+      "source_ip": "192.0.2.113",
+      "status": "New"
+    },
+    {
+      "event_time": "2026-12-09T12:15:00Z",
+      "source": "Network Training Lab",
+      "event_type": "Network Alert",
+      "severity": "Critical",
+      "description": "Simulated network policy alert",
+      "source_ip": "192.0.2.114",
+      "status": "New"
+    },
+    {
+      "event_time": "2026-12-09T12:20:00Z",
+      "source": "Web Application Lab",
+      "event_type": "Application Activity",
+      "severity": "Low",
+      "description": "Application session completed successfully",
+      "source_ip": "192.0.2.115",
+      "status": "Reviewed"
+    }
+  ]
+}

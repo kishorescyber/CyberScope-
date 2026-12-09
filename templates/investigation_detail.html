@@ -1,0 +1,280 @@
+
+{% extends "base.html" %}
+
+{% block title %}Investigation #{{ case.id }} | CyberScope{% endblock %}
+
+{% block content %}
+
+<section class="welcome">
+
+    <p class="eyebrow">INVESTIGATION CENTRE / CASE #{{ case.id }}</p>
+
+    <h1>Investigation Details</h1>
+
+    <p class="subtitle">
+        Review case information, associated events and analyst notes.
+    </p>
+
+</section>
+
+
+<section class="glass-card overview-card">
+
+    <p class="eyebrow">CASE INFORMATION</p>
+
+    <h2>{{ case.title }}</h2>
+
+    <p>{{ case.description or "No case description provided." }}</p>
+
+    <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:18px;">
+
+        <span class="severity {{ case.priority|lower }}">
+            Priority: {{ case.priority }}
+        </span>
+
+        <span class="severity">
+            Status: {{ case.status }}
+        </span>
+
+    </div>
+
+    <p class="helper-text" style="margin-top:15px;">
+        Created: {{ case.created_at }}
+    </p>
+
+    <form method="POST"
+          action="{{ url_for(
+              'update_case_status_route',
+              investigation_id=case.id
+          ) }}"
+          style="display:flex; gap:10px; flex-wrap:wrap; margin-top:15px;">
+
+        <select name="status">
+
+            {% for status in ["Open", "In Progress", "Closed"] %}
+
+            <option value="{{ status }}"
+                {% if case.status == status %}selected{% endif %}>
+                {{ status }}
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+        <button type="submit" class="primary-button">
+            Update Status
+        </button>
+
+    </form>
+
+    <div style="margin-top:20px;">
+
+        <a href="{{ url_for(
+            'download_investigation_report',
+            investigation_id=case.id
+        ) }}"
+           class="primary-button"
+           style="display:inline-block; text-decoration:none;">
+
+            Download PDF Report
+
+        </a>
+
+    </div>
+
+</section>
+
+
+<section class="glass-card overview-card">
+
+    <p class="eyebrow">EVENT ASSOCIATION</p>
+
+    <h2>Link Security Event</h2>
+
+    <p class="module-description">
+        Associate an existing imported event with this investigation.
+    </p>
+
+    {% if available_events %}
+
+    <form method="POST"
+          action="{{ url_for(
+              'link_event_route',
+              investigation_id=case.id
+          ) }}"
+          style="display:flex; gap:10px; flex-wrap:wrap;">
+
+        <select name="event_id" required style="flex:1; min-width:220px;">
+
+            <option value="">Select a security event</option>
+
+            {% for event in available_events %}
+
+            <option value="{{ event.id }}">
+                #{{ event.id }} · {{ event.event_type }}
+                · {{ event.severity }} · {{ event.event_time }}
+            </option>
+
+            {% endfor %}
+
+        </select>
+
+        <button type="submit" class="primary-button">
+            Link Event
+        </button>
+
+    </form>
+
+    {% else %}
+
+    <p class="empty-message">
+        No unlinked security events are currently available.
+    </p>
+
+    {% endif %}
+
+</section>
+
+
+<section class="glass-card overview-card">
+
+    <p class="eyebrow">ASSOCIATED RECORDS</p>
+
+    <h2>Linked Security Events</h2>
+
+    <p class="helper-text">
+        Linked events: {{ linked_events|length }}
+    </p>
+
+    {% if linked_events %}
+
+    <div class="table-wrapper">
+
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>Event ID</th>
+                    <th>Timestamp</th>
+                    <th>Event Type</th>
+                    <th>Source</th>
+                    <th>Severity</th>
+                    <th>Source IP</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for event in linked_events %}
+
+                <tr>
+
+                    <td>#{{ event.id }}</td>
+                    <td>{{ event.event_time }}</td>
+                    <td>{{ event.event_type }}</td>
+                    <td>{{ event.source }}</td>
+
+                    <td>
+                        <span class="severity {{ event.severity|lower }}">
+                            {{ event.severity }}
+                        </span>
+                    </td>
+
+                    <td>{{ event.source_ip or "—" }}</td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <p class="empty-message">
+        No events linked to this investigation yet.
+    </p>
+
+    {% endif %}
+
+</section>
+
+
+<section class="glass-card overview-card">
+
+    <p class="eyebrow">ANALYST WORKSPACE</p>
+
+    <h2>Add Analyst Note</h2>
+
+    <p class="module-description">
+        Record observations, findings and investigation progress.
+    </p>
+
+    <form method="POST"
+          action="{{ url_for(
+              'add_note_route',
+              investigation_id=case.id
+          ) }}">
+
+        <textarea name="note"
+                  rows="4"
+                  maxlength="2000"
+                  placeholder="Enter your investigation observation..."
+                  required
+                  style="width:100%; box-sizing:border-box;"></textarea>
+
+        <button type="submit"
+                class="primary-button"
+                style="margin-top:12px;">
+
+            Add Note
+
+        </button>
+
+    </form>
+
+</section>
+
+
+<section class="glass-card overview-card">
+
+    <p class="eyebrow">INVESTIGATION HISTORY</p>
+
+    <h2>Analyst Notes</h2>
+
+    {% if notes %}
+
+        {% for note in notes %}
+
+        <div class="glass-card" style="margin-top:12px;">
+
+            <p>{{ note.note }}</p>
+
+            <p class="helper-text">
+                Recorded: {{ note.created_at }}
+            </p>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+    <p class="empty-message">
+        No analyst notes have been added yet.
+    </p>
+
+    {% endif %}
+
+</section>
+
+
+<a href="{{ url_for('investigations') }}" class="reset-link">
+    ← Back to Investigation Centre
+</a>
+
+{% endblock %}
